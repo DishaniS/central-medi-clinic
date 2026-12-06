@@ -1,0 +1,14 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>{{ operation }} reviewed records?</h1>
+<p>Confirm these current records. If any changes before submission, the complete action is rejected.</p>
+<form method="post">{% csrf_token %}
+<ul>{% for item in records %}<li>{{ item.brand_name }} — {{ item.category.name }} — expiry {{ item.expiry_date|date:"Y/m/d" }} — {{ item.remaining_expiry_units }}{% if not select_across or forloop.first %}<input type="hidden" name="_selected_action" value="{{ item.pk }}">{% endif %}</li>{% endfor %}</ul>
+<input type="hidden" name="select_across" value="{% if select_across %}1{% else %}0{% endif %}">
+<input type="hidden" name="action" value="{{ action }}">
+<input type="hidden" name="expected_versions" value="{{ versions }}">
+<input type="hidden" name="_confirm_versioned_action" value="1">
+<button type="submit">Confirm {{ operation }}</button>
+<a href=".">Cancel</a>
+</form>
+{% endblock %}
