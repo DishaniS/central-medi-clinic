@@ -1,0 +1,320 @@
+.inventory-page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.page-actions,
+.form-actions,
+.dialog-actions,
+.pagination-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.inventory-filters {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  align-items: end;
+  grid-template-columns: minmax(0, 1fr);
+}
+.inventory-filters > * {
+  min-width: 0;
+}
+.inventory-search {
+  display: grid;
+  gap: 4px;
+}
+.inventory-search > button {
+  justify-self: start;
+  min-height: 44px;
+}
+.inventory-count,
+.form-note {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+.inventory-results {
+  container-type: inline-size;
+  min-width: 0;
+}
+.inventory-table-scroll {
+  display: none;
+  overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+}
+.inventory-table {
+  width: 100%;
+  min-width: 920px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+.inventory-table thead {
+  background: var(--color-app-bg);
+  color: var(--color-muted);
+}
+.inventory-table th,
+.inventory-table td {
+  padding: 16px 12px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--color-line);
+}
+.inventory-table thead th {
+  font-size: 13px;
+  font-weight: 600;
+}
+.inventory-table thead th:nth-child(1) {
+  width: 10%;
+}
+.inventory-table thead th:nth-child(2) {
+  width: 21%;
+}
+.inventory-table thead th:nth-child(3),
+.inventory-table thead th:nth-child(4) {
+  width: 11%;
+}
+.inventory-table thead th:nth-child(5) {
+  width: 15%;
+}
+.inventory-table thead th:nth-child(6) {
+  width: 19%;
+}
+.inventory-table thead th:nth-child(7) {
+  width: 13%;
+}
+.record-brand {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+}
+.record-generic {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  margin-top: 6px;
+}
+.record-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.inventory-table .record-actions {
+  margin-top: 0;
+}
+.record-action.ui-button,
+.record-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.record-action:hover {
+  background: var(--color-app-bg);
+}
+.record-action:focus-visible {
+  outline-color: currentColor;
+  box-shadow: 0 0 0 4px var(--color-surface);
+}
+.inventory-results .expiry-days {
+  color: inherit;
+  font-size: 14px;
+}
+.inventory-results .expiry-badge {
+  font-size: 14px;
+}
+.inventory-cards {
+  display: grid;
+  gap: 16px;
+}
+.inventory-card {
+  padding: 20px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.record-card-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.record-card-heading h2 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 4px 0;
+}
+.record-card-heading p {
+  font-size: 14px;
+}
+.record-category {
+  font-size: 14px;
+}
+.archived-label {
+  display: block;
+  width: fit-content;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 12px;
+  margin-top: 8px;
+  align-self: start;
+}
+.inventory-card dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.inventory-card dt {
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+.inventory-card dd {
+  font-size: 16px;
+  font-weight: 600;
+}
+.record-units {
+  grid-column: 1 / -1;
+}
+.inventory-pagination {
+  display: flex;
+  align-items: end;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.inventory-pagination p {
+  font-size: 14px;
+  color: var(--color-muted);
+  align-self: center;
+}
+.inventory-pagination .form-field {
+  max-width: 140px;
+}
+.feedback {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--color-primary-light);
+  color: var(--color-primary-hover);
+  border: 1px solid var(--color-primary);
+  border-radius: 8px;
+}
+.feedback p {
+  font-size: 14px;
+}
+.item-form {
+  padding: 20px;
+}
+.item-form fieldset {
+  min-width: 0;
+}
+.item-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+.item-form-grid > * {
+  min-width: 0;
+}
+.item-form input[type='date'] {
+  min-width: 0;
+  max-width: 100%;
+}
+.item-form .form-actions {
+  margin-top: 28px;
+}
+.full-width {
+  grid-column: 1 / -1;
+}
+.form-summary:not(:empty) {
+  margin-bottom: 24px;
+}
+.form-note {
+  margin-top: 20px;
+}
+.editor-status {
+  display: flex;
+  gap: 16px;
+  padding: 16px 20px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.confirmation-dialog {
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: 480px;
+}
+.confirmation-dialog p {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.confirmation-record {
+  background: var(--color-app-bg);
+  padding: 16px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.confirmation-record strong {
+  font-size: 16px;
+}
+.confirmation-record p {
+  margin-top: 6px;
+  color: var(--color-muted);
+}
+.dialog-actions {
+  justify-content: flex-end;
+}
+@media (min-width: 640px) {
+  .inventory-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .item-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .item-form {
+    padding: 28px;
+  }
+}
+@media (min-width: 1280px) {
+  .inventory-filters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container (min-width: 700px) {
+  .inventory-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (min-width: 960px) {
+  .inventory-table-scroll {
+    display: block;
+  }
+  .inventory-cards {
+    display: none;
+  }
+}
+
+.conflict-record dd {
+  margin: 0 0 0.75rem;
+  overflow-wrap: anywhere;
+}

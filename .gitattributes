@@ -1,0 +1,7 @@
+# Stable text checkouts on Windows and Linux, including formatter/CI inputs.
+* text=auto eol=lf
+*.png -text
+*.jpg -text
+*.jpeg -text
+*.ico -text
+*.pdf -text

@@ -1,0 +1,18 @@
+@theme {
+  --font-sans: 'Segoe UI', Arial, sans-serif;
+  --color-primary: #218600;
+  --color-primary-hover: #1b6e00;
+  --color-primary-light: #e8f4e4;
+  --color-danger: #d50919;
+  --color-app-bg: #f6f8f6;
+  --color-surface: #ffffff;
+  --color-ink: #111827;
+  --color-muted: #64748b;
+  --color-line: #e2e8f0;
+}
+:root {
+  color-scheme: light;
+  --sidebar-width: 248px;
+  --radius: 12px;
+  --shadow: 0 2px 8px rgb(17 24 39 / 3%);
+}
