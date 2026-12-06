@@ -3,6 +3,11 @@ name: Validate source
 # Manual only: the owner decides when to consume private-repository CI minutes.
 on:
   workflow_dispatch:
+    inputs:
+      validate_container:
+        description: Build the deployment image (review CI-minute limits first)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -56,5 +61,18 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
+      - run: node --test scripts/configure-vercel.checks.mjs
       - run: npm test
       - run: npm run build
+
+  container:
+    if: ${{ inputs.validate_container }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build --tag central-medi-clinic:ci .
+      - name: Verify non-root runtime
+        run: test "$(docker image inspect --format '{{.Config.User}}' central-medi-clinic:ci)" = '10001:10001'

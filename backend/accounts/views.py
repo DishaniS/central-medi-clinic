@@ -17,7 +17,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .serializers import LoginSerializer
-from .throttles import LoginFailureLimit, RateLimitUnavailable
+from .throttles import login_limiter, RateLimitUnavailable
 
 
 def error(detail, code, status=400, **extra):
@@ -70,7 +70,7 @@ def login_view(request):
     if not isinstance(data, dict):
         return error("Send a JSON object.", "invalid_request")
     raw_username = data.get("username", "")
-    limiter = LoginFailureLimit(request, raw_username.strip() if isinstance(raw_username, str) else "")
+    limiter = login_limiter(request, raw_username.strip() if isinstance(raw_username, str) else "")
     with limiter.lock:
         if limiter.blocked():
             response = error("Too many login attempts. Please try again later.", "rate_limited", 429)
@@ -85,10 +85,11 @@ def login_view(request):
             limiter.record_failure()
             return error("Invalid username or password.", "invalid_credentials")
         limiter.reset_pair()
-        login(request, user)
-        # An absolute datetime prevents later session writes sliding the deadline.
-        request.session.set_expiry(timezone.now() + timedelta(seconds=settings.SESSION_COOKIE_AGE))
-        return JsonResponse({"message": "Login successful.", "user": {"id": user.pk, "username": user.get_username()}})
+    # Do not authenticate the session until the shared limiter transaction commits.
+    login(request, user)
+    # An absolute datetime prevents later session writes sliding the deadline.
+    request.session.set_expiry(timezone.now() + timedelta(seconds=settings.SESSION_COOKIE_AGE))
+    return JsonResponse({"message": "Login successful.", "user": {"id": user.pk, "username": user.get_username()}})
 
 
 @never_cache

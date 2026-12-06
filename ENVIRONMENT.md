@@ -1,55 +1,52 @@
 # Environment inventory
 
-These are the actual inputs read by the existing settings, Vite config, Gunicorn config and CI settings. Examples below are placeholders, never working production credentials. Real values belong in ignored local files or the selected hosting secret/configuration manager. Process variables take precedence over local .env settings. Never commit real secrets or expose them through VITE_.
+Process variables override ignored local .env files. All examples are placeholders. Secrets belong exclusively in the backend secret manager, never VITE_ variables. See backend/production.env.example for Vercel and backend/container.env.example for the alternative.
 
-## Backend runtime secrets
+## Vercel backend
 
-| Exact name   | Purpose/scope                               | Required                                                             | Safe example                                                                                        | Sensitive                 | Configure where                                                                    |
-| ------------ | ------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------- |
-| SECRET_KEY   | Django signing, development/production      | Yes; production rejects short/low-variety/known placeholders         | replace-with-a-generated-secret-key (deliberately invalid)                                          | Yes                       | backend/.env locally; backend host secret manager in production                    |
-| DATABASE_URL | Database connection, development/production | Optional locally (SQLite default); PostgreSQL required in production | postgresql://REPLACE_USER:REPLACE_PASSWORD@REPLACE_DB_HOST:5432/REPLACE_DB_NAME?sslmode=verify-full | Yes, embedded credentials | Backend secret manager; percent-encode credentials; supply provider CA as required |
+| Exact name | Required value / purpose |
+| --- | --- |
+| DJANGO_SETTINGS_MODULE | config.vercel, including native build discovery |
+| SECRET_KEY | Privately generated cryptographic randomness, at least 50 characters; stable across deployments |
+| DATABASE_URL | Neon pooled runtime URL, percent-encoded credentials, sslmode=verify-full&sslrootcert=system |
+| DEBUG | False |
+| ALLOWED_HOSTS | Exact actual backend hostname(s), comma-separated, no scheme/wildcard; add an observed frontend Host only after verifying the rewrite behavior |
+| CSRF_TRUSTED_ORIGINS | Exact https://FRONTEND_HOST,https://BACKEND_HOST; backend origin supports admin |
+| CORS_ALLOWED_ORIGINS | Empty for same-origin browser API rewrite |
+| SESSION_DURATION_SECONDS | 43200, absolute 12h |
+| AUTH_RATE_LIMIT_MODE | postgres, mandatory shared enforcement |
+| AUTH_CLIENT_IP_SOURCE | vercel, validated single x-vercel-forwarded-for only with native VERCEL=1 |
+| AUTH_RATE_LIMIT_MAX_ROWS | 10000 counters plus one reserved capacity row; allowed 2–100000 |
+| LOGIN_FAILURE_LIMIT | 5 per case-folded account/client pair |
+| LOGIN_CLIENT_FAILURE_LIMIT | 20 across accounts per client |
+| LOGIN_FAILURE_WINDOW_SECONDS | 900 fixed from first failure |
+| TRUST_PROXY_HTTPS | True only on verified native Vercel ingress; x-forwarded-proto=https |
+| TRUSTED_PROXY_IPS | Empty, no alternate X-Real-IP proxy trust |
+| SECURE_HSTS_SECONDS | 0 pending HTTPS/domain validation |
+| SECURE_HSTS_INCLUDE_SUBDOMAINS | False initially |
+| SECURE_HSTS_PRELOAD | False initially |
 
-Production PostgreSQL needs persistent storage, TLS with certificate/host verification, least-privilege grants and separately tested recovery. The application requires PostgreSQL but does not independently certify provider TLS; verify actual connection settings. Driver URL options such as sslrootcert may be needed for the selected CA; they are not separate invented application environment variables. Never put DATABASE_URL in frontend configuration or command-line logs.
+VERCEL=1 is a provider system variable, not a client proof by itself. Enable system environment variables; never imitate native ingress on an arbitrary public host. Official [headers](https://vercel.com/docs/headers/request-headers) describe overwritten IP and forwarded scheme. Cross-project original-client identity and spoof resistance require hosted checks. Secure/HttpOnly cookies, SameSite=Lax and SSL redirect are derived settings, not extra environment inputs.
 
-## Backend public/security configuration
+config.vercel requires PostgreSQL, TLS verify-full and system roots, CONN_MAX_AGE=0, CONN_HEALTH_CHECKS=True, DISABLE_SERVER_SIDE_CURSORS=True and prepare_threshold=None. Login lock/statement timeouts use transaction-local SET LOCAL, avoiding pooled session state. There is no application DIRECT_URL variable: temporarily use DATABASE_URL with the Neon direct hostname for maintenance. Never migrate during build/startup/invocation.
 
-| Exact name                     | Purpose/scope                                  | Required/default                                                            | Safe example                                  | Sensitive                                               | Configure where                                                      |
-| ------------------------------ | ---------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------- |
-| DEBUG                          | Development diagnostics vs production security | Explicit False in production; default False                                 | False                                         | No                                                      | Backend environment                                                  |
-| ALLOWED_HOSTS                  | Accepted backend Host headers                  | Explicit exact hosts in production                                          | backend.example.invalid                       | No                                                      | Backend host config; no wildcard/URL                                 |
-| CSRF_TRUSTED_ORIGINS           | Trusted cross-origin request origins           | Exact HTTPS origins required in production; local defaults include frontend | https://app.example.invalid                   | No                                                      | Backend host config                                                  |
-| CORS_ALLOWED_ORIGINS           | Credentialed API CORS origins                  | Production default empty; normally empty for same-origin proxy              | empty                                         | No                                                      | Backend host config; never wildcard                                  |
-| SESSION_DURATION_SECONDS       | Absolute session lifetime                      | Optional, 43200                                                             | 43200                                         | No                                                      | Backend environment                                                  |
-| LOGIN_FAILURE_LIMIT            | Account/client failed login limit              | Optional, 5                                                                 | 5                                             | No                                                      | Backend environment                                                  |
-| LOGIN_CLIENT_FAILURE_LIMIT     | Client-wide failed login limit                 | Optional, 20                                                                | 20                                            | No                                                      | Backend environment                                                  |
-| LOGIN_FAILURE_WINDOW_SECONDS   | Counter window                                 | Optional, 900                                                               | 900                                           | No                                                      | Backend environment                                                  |
-| AUTH_RATE_LIMIT_MODE           | Explicit production topology gate              | Required in production                                                      | single-process                                | No                                                      | Backend + Gunicorn environment                                       |
-| AUTH_CACHE_BACKEND             | Django counter-cache backend                   | Optional, locmem                                                            | django.core.cache.backends.locmem.LocMemCache | No; external cache config may be sensitive              | Backend environment                                                  |
-| AUTH_CACHE_LOCATION            | Counter-cache location                         | Optional, central-medi-clinic-auth                                          | central-medi-clinic-auth                      | Potentially if a credential-bearing cache URL is chosen | Backend environment/secret manager as appropriate                    |
-| TRUST_PROXY_HTTPS              | Trust upstream scheme header                   | Optional, False; enable only behind verified restricted/sanitizing ingress  | False                                         | No                                                      | Backend host config                                                  |
-| TRUSTED_PROXY_IPS              | Login limiter's trusted forwarding-IP boundary | Optional, empty; exact ingress IPs only                                     | empty                                         | Internal network detail                                 | Backend host config; does not by itself restrict Django scheme trust |
-| SECURE_HSTS_SECONDS            | HSTS duration after HTTPS verification         | Optional, 0                                                                 | 0                                             | No                                                      | Backend host config                                                  |
-| SECURE_HSTS_INCLUDE_SUBDOMAINS | Extend HSTS scope                              | Optional, False                                                             | False                                         | No                                                      | Backend host config after domain review                              |
-| SECURE_HSTS_PRELOAD            | HSTS preload signal                            | Optional, False                                                             | False                                         | No                                                      | Backend host config after explicit review                            |
+sslrootcert=system uses the driver's OpenSSL CA store. On Windows maintenance, standard driver variable SSL_CERT_FILE may point to a verified PEM CA bundle. Alternatively use config.settings and a direct URL containing sslrootcert=C:/actual/verified/ca-bundle.pem. Keep verify-full; actual hosted CA availability remains a gate. Do not commit CA/private files or connection strings.
 
-SESSION_COOKIE_SECURE, CSRF_COOKIE_SECURE and SECURE_SSL_REDIRECT are **derived from DEBUG**, not separate environment inputs. Do not invent override variables that settings do not read. Production requires generated randomness; the secret-length/placeholder guard cannot prove entropy. TRUST_PROXY_HTTPS enables scheme trust only after the host has restricted direct access and sanitized forwarding headers; TRUSTED_PROXY_IPS is not a substitute for that network boundary.
+## Frontend and normal local development
 
-## Frontend build and local development configuration
+| Exact name | Scope/value |
+| --- | --- |
+| VITE_API_BASE_URL | Public build/dev input: /api/ |
+| LOCAL_API_PROXY_TARGET | Local Vite dev/preview only: http://127.0.0.1:19001 |
 
-| Exact name             | Purpose/scope                           | Required/default                                | Safe example           | Sensitive                              | Configure where                                                  |
-| ---------------------- | --------------------------------------- | ----------------------------------------------- | ---------------------- | -------------------------------------- | ---------------------------------------------------------------- |
-| VITE_API_BASE_URL      | Browser API base, frontend build/dev    | Default /api/; retain same-origin relative path | /api/                  | No; VITE_ values are public build data | frontend/.env locally, frontend host build config                |
-| LOCAL_API_PROXY_TARGET | Vite development and preview proxy only | Default http://127.0.0.1:19001                  | http://127.0.0.1:19001 | No; must not contain secrets           | frontend/.env.local or process launching Vite; restart on change |
+Normal backend/.env and frontend/.env remain unchanged. Local DEBUG=True defaults to SQLite when DATABASE_URL is absent, localhost/127 hosts and HTTP5173 origins. AUTH_CLIENT_IP_SOURCE defaults peer; AUTH_RATE_LIMIT_MODE defaults unconfigured and retains the existing development cache. Normal local mode does not query the new table. Do not migrate the normal database for this phase.
 
-LOCAL_API_PROXY_TARGET is not a cloud rewrite or production PORT. A static deployment uses its selected provider's API forwarding configuration. Vite's mode and NODE_ENV are framework controls, not additional application secret inputs. Keep frontend hosting access tokens outside source and VITE_ values.
+Start npm run dev in frontend, and .\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:19001 in backend; check listeners and reuse healthy servers first. LOCAL_API_PROXY_TARGET is not a hosted API rewrite or PORT.
 
-## Hosting/process and CI inputs
+## Build, container and CI
 
-| Exact name             | Purpose/scope                                     | Required/default                                         | Safe example | Sensitive | Configure where                                                              |
-| ---------------------- | ------------------------------------------------- | -------------------------------------------------------- | ------------ | --------- | ---------------------------------------------------------------------------- |
-| PORT                   | Gunicorn listening port                           | Provider-supplied; config fallback 8000                  | 8000         | No        | Backend hosting process environment, never local 19001 as a cloud assumption |
-| WEB_CONCURRENCY        | Gunicorn workers when trusted-ingress is selected | Default 1; allowed 1–8; single-process forces 1          | 1            | No        | Backend host after rate-limit validation                                     |
-| DJANGO_SETTINGS_MODULE | Django configuration entry point                  | Default config.settings via manage.py; CI uses config.ci | config.ci    | No        | CI job environment; normal/production use config.settings                    |
-| CI                     | Guard for config.ci isolation                     | Must equal true to use config.ci                         | true         | No        | Manual validation workflow only                                              |
+backend/.python-version selects supported Python3.13; inspect actual patch logs. Native detection resolves manage.py / WSGI_APPLICATION. No Gunicorn command, PORT or Docker on Vercel. Automatic collection uses STATIC_ROOT and manifest storage. Explicit collectstatic through config.vercel selects secretless build settings with a dummy database; normal WSGI never selects that branch. The standalone config.build_static probe also requires no secrets/database. Native discovery imports runtime settings and needs backend environment configured; do not use dummy runtime secrets to pass deployment.
 
-The workflow supplies DEBUG=True, a clearly non-production CI-only SECRET_KEY and explicit local test hosts. config.ci always overrides the database to in-memory SQLite and cannot be selected without CI=true. No production credentials are needed. PGHOST/PGPORT/PGUSER/PGDATABASE/PGPASSFILE in the recovery runbook are PostgreSQL client-tool inputs, not application settings; keep their credential-bearing values private. Provider integration tokens and repository visibility are managed by the owner/provider, not new app variables.
+Container-only: DJANGO_SETTINGS_MODULE=config.container, AUTH_RATE_LIMIT_MODE=single-process, WEB_CONCURRENCY=1, PORT=8000 fallback, AUTH_CACHE_BACKEND=django.core.cache.backends.locmem.LocMemCache, AUTH_CACHE_LOCATION=central-medi-clinic-auth. Single-process forces one worker/thread; trusted-ingress mode requires proved distributed ingress limits. Trust headers only after verifying that alternative boundary.
+
+CI=true unlocks config.ci and forces isolated in-memory SQLite. The manual workflow's validate_container defaults false. No hosted CI was triggered.

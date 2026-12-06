@@ -16,5 +16,5 @@ def validate_production(secret, hosts, csrf, cors, engine, rate_mode):
                 raise ImproperlyConfigured('Production origins must be exact HTTPS origins without paths or wildcards.')
     if engine != 'django.db.backends.postgresql':
         raise ImproperlyConfigured('Production requires an explicitly configured PostgreSQL DATABASE_URL.')
-    if rate_mode not in ('single-process', 'trusted-ingress'):
+    if rate_mode not in ('single-process', 'trusted-ingress', 'postgres'):
         raise ImproperlyConfigured('Select AUTH_RATE_LIMIT_MODE and satisfy its documented deployment gate.')

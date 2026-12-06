@@ -66,6 +66,8 @@ LOGIN_FAILURE_LIMIT = env.int("LOGIN_FAILURE_LIMIT", default=5)
 LOGIN_CLIENT_FAILURE_LIMIT = env.int("LOGIN_CLIENT_FAILURE_LIMIT", default=20)
 LOGIN_FAILURE_WINDOW_SECONDS = env.int("LOGIN_FAILURE_WINDOW_SECONDS", default=900)
 TRUSTED_PROXY_IPS = env.list("TRUSTED_PROXY_IPS", default=[])
+AUTH_CLIENT_IP_SOURCE = env("AUTH_CLIENT_IP_SOURCE", default="peer")
+AUTH_RATE_LIMIT_MAX_ROWS = env.int("AUTH_RATE_LIMIT_MAX_ROWS", default=10000)
 CACHES = {
     "default": {
         "BACKEND": env("AUTH_CACHE_BACKEND", default="django.core.cache.backends.locmem.LocMemCache"),

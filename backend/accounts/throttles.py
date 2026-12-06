@@ -16,6 +16,15 @@ _locks = [RLock() for _ in range(64)]
 
 
 def client_address(request):
+    if settings.AUTH_CLIENT_IP_SOURCE == "vercel":
+        # Only enabled on the native Vercel ingress. Never accept a user X-Real-IP.
+        import os
+        if os.environ.get("VERCEL") != "1":
+            raise RateLimitUnavailable()
+        try:
+            return str(ip_address(request.META.get("HTTP_X_VERCEL_FORWARDED_FOR", "")))
+        except ValueError:
+            raise RateLimitUnavailable() from None
     peer = request.META.get("REMOTE_ADDR", "unknown")
     if peer in settings.TRUSTED_PROXY_IPS:
         # Only use a single validated address from a proxy that overwrites it.
@@ -68,3 +77,10 @@ class LoginFailureLimit:
     def reset_pair(self):
         # Keep the client-wide safeguard against username rotation.
         cache_call("delete", self.pair_key)
+
+
+def login_limiter(request, username):
+    if settings.AUTH_RATE_LIMIT_MODE == "postgres":
+        from .postgres_limits import PostgresLoginFailureLimit
+        return PostgresLoginFailureLimit(request, username)
+    return LoginFailureLimit(request, username)

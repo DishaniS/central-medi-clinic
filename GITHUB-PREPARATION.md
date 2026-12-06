@@ -4,6 +4,10 @@ Recommended repository name: central-medi-clinic. Recommended visibility: **priv
 
 An origin remote is already configured. Do not initialize a replacement repository or add/replace the remote blindly. Confirm its owner, URL and private visibility in GitHub before authorizing upload. Repository visibility could not be verified by the unauthenticated metadata request; a successful Git read is not visibility evidence. Licensing/ownership remain the owner's decision; no public open-source license was added.
 
+## Current state after the approved Phase 11.1 upload
+
+The reviewed 170-file upload completed as commit 9ca174cbfb9d8960cc3d607339e92a396dd1669a on codex/repository-preparation. That branch already exists; do not run the initial branch-creation command again. Main has not been merged. Phase 11.2A finalizes the local Vercel/Neon proposal at 197 source paths; it does not authorize another stage/commit/push. Obtain a fresh owner review/approval, inspect current branch/remotes/divergence and the exact manifest before any subsequent upload. Generate and review frontend/vercel.json only after the actual backend exists, then add that real routing file to a newly reviewed manifest. The initial-upload sequence below is historical procedure, not an instruction to repeat the completed upload.
+
 ## Proposed commit contents
 
 SOURCE-MANIFEST.txt is the explicit relative-path list recommended for the application commit, including itself. It includes backend/frontend source and tests, the existing Django migrations, environment/deployment templates, package/requirements pins, the original branding assets, this README/runbooks, the environment inventory and the manual CI workflow. The list is generated from reviewed nonignored source paths, not from a blanket git add . command. Review every listed path and diff before staging; binary assets require separate visual/hash review. A manifest is not a secret detector.
