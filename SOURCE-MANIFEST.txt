@@ -192,6 +192,7 @@ frontend/src/types/health.ts
 frontend/src/utils/.gitkeep
 frontend/src/vite-env.d.ts
 frontend/tsconfig.json
+frontend/vercel.json
 frontend/vercel.template.json
 frontend/vite.config.ts
 frontend/vitest.config.ts
