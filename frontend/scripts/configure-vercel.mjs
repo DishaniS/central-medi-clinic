@@ -20,12 +20,17 @@ export function configure(template, origin) {
   }
   const result = structuredClone(template)
   if (
-    result.rewrites[0].source !== '/api/:path*' ||
-    result.rewrites[1].destination !== '/index.html'
+    result.rewrites.length !== 3 ||
+    result.rewrites[0].source !== '/api/:path*/' ||
+    result.rewrites[1].source !== '/api/:path*' ||
+    result.rewrites[2].source !== '/:path*' ||
+    result.rewrites[2].destination !== '/index.html'
   ) {
-    throw new Error('API rewrite must precede SPA fallback.')
+    throw new Error('Both API slash variants must precede SPA fallback.')
   }
-  result.rewrites[0].destination = `${url.origin}/api/:path*`
+  for (const rewrite of result.rewrites.slice(0, 2)) {
+    rewrite.destination = `${url.origin}/api/:path*/`
+  }
   return result
 }
 

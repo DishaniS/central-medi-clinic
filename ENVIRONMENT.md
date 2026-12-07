@@ -39,6 +39,10 @@ sslrootcert=system uses the driver's OpenSSL CA store. On Windows maintenance, s
 | VITE_API_BASE_URL | Public build/dev input: /api/ |
 | LOCAL_API_PROXY_TARGET | Local Vite dev/preview only: http://127.0.0.1:19001 |
 
+Actual hosted browser origin: https://central-medi-clinic.vercel.app. Actual backend origin: https://backend-eight-lac-nm6zfham0n.vercel.app. For this same-origin API proxy, keep VITE_API_BASE_URL=/api/ and CORS_ALLOWED_ORIGINS empty. Manually verify the production backend CSRF_TRUSTED_ORIGINS includes the frontend HTTPS origin and preserves the backend origin for admin; for just these two origins the comma-separated value is https://central-medi-clinic.vercel.app,https://backend-eight-lac-nm6zfham0n.vercel.app. Append only if missing; preserve any other explicitly reviewed origins. Current dashboard values were not inspected or changed automatically.
+
+Phase11.3 fixes strict slash matching in frontend rewrites and API header matchers, not an environment variable. No extra ALLOWED_HOSTS value is recommended from public health/404 responses: actual forwarded Host is not exposed there and must be observed privately before changing its allowlist. Do not change DATABASE_URL, SECRET_KEY, SSL_CERT_FILE, runtime role, trusted client-IP settings, cookies or local ports to address this routing failure. Backend redeployment is needed only if a separately verified environment change is made.
+
 Normal backend/.env and frontend/.env remain unchanged. Local DEBUG=True defaults to SQLite when DATABASE_URL is absent, localhost/127 hosts and HTTP5173 origins. AUTH_CLIENT_IP_SOURCE defaults peer; AUTH_RATE_LIMIT_MODE defaults unconfigured and retains the existing development cache. Normal local mode does not query the new table. Do not migrate the normal database for this phase.
 
 Start npm run dev in frontend, and .\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:19001 in backend; check listeners and reuse healthy servers first. LOCAL_API_PROXY_TARGET is not a hosted API rewrite or PORT.
