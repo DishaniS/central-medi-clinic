@@ -2,9 +2,11 @@
 
 Prepared 2026-12-06 for a personal non-commercial portfolio, target monthly cost $0. These are subsequent owner actions; none were executed against cloud accounts in this phase. Use synthetic hosted records. Do not transfer backend/db.sqlite3, local accounts, password hashes or the owner's item. Stop if signup/configuration requests a paid resource, unresolved security workaround or unapproved source publication.
 
+Frontend configuration finalized 2026-12-07 against the actual backend production origin **https://backend-eight-lac-nm6zfham0n.vercel.app**. The owner reports backend health, hosted administrator login and Neon connectivity passed. The generated frontend/vercel.json is now included in the 198-path source manifest; it remains local pending reviewed publication. No frontend deployment, backend configuration change or database operation was performed in this frontend-finalization task. The earlier backend/database steps below are reference instructions; do not repeat them to deploy this frontend.
+
 ## 1. Review and publish source separately
 
-Review SOURCE-MANIFEST.txt and Git status; repeat secret and staged-source checks before separately authorizing publication. The private [repository](https://github.com/DishaniS/central-medi-clinic) currently has an older review commit; local deployment changes are not automatically available on GitHub. Choose the reviewed branch/commit explicitly in each Vercel import. Do not merge main automatically. Keep both projects on a compatible reviewed backend/frontend revision.
+Review SOURCE-MANIFEST.txt and Git status; repeat secret and staged-source checks before separately authorizing publication. The deployment preparation has been merged into main in the private [repository](https://github.com/DishaniS/central-medi-clinic); the finalized frontend routing and this documentation still need reviewed publication. Choose the reviewed branch/commit explicitly in each Vercel import. Do not merge main automatically. Keep both projects on compatible reviewed backend/frontend revisions.
 
 Confirm [Hobby/fair use](https://vercel.com/docs/limits/fair-use-guidelines), personal private-repository eligibility, build/function/transfer quotas and [Neon Free](https://neon.com/pricing) in actual dashboards. No paid upgrades, hosting purchases or additional paid services. Use provider-generated domains.
 
@@ -93,14 +95,16 @@ Obtain the actual provider-generated HTTPS production domain. Add it exactly to 
 
 ## 6. Finalize frontend routing using the real backend URL
 
-From frontend, after the backend exists:
+The existing generator was run from frontend using the actual backend origin:
 
 ```powershell
-node scripts/configure-vercel.mjs 'https://ACTUAL-BACKEND-PRODUCTION-HOST.vercel.app'
+node scripts/configure-vercel.mjs 'https://backend-eight-lac-nm6zfham0n.vercel.app'
 node --test scripts/configure-vercel.checks.mjs
 ```
 
-Replace the whole example origin with the actual deployed backend origin, not the example text. The generator requires an HTTPS provider domain with no credentials, custom port, path, query or fragment, validates API-before-SPA ordering and creates frontend/vercel.json exclusively. It refuses to overwrite an existing file. Review destination, no-store and CSP before separately approving publication of this generated file and adding it to SOURCE-MANIFEST.txt. No active fabricated-host rewrite is committed in this preparation. Do not deploy the frontend template as if it were final.
+The generated frontend/vercel.json is the active configuration proposed for publication. Its first rewrite forwards /api/:path* to https://backend-eight-lac-nm6zfham0n.vercel.app/api/:path*, preserving the API path. The following /:path* rewrite serves /index.html for SPA navigation. All template security headers and CSP remain unchanged, including private/no-store API caching and Vercel-CDN-Cache-Control=no-store. Browser requests still use relative /api/; the hosted backend address belongs only in Vercel routing, not the browser API base or local Vite proxy.
+
+The generator creates vercel.json exclusively and refuses to overwrite it. The command above is a record of generation and can be used on a checkout where the file is absent; do not rerun it over the reviewed generated file. If the real backend production origin changes later, review and regenerate routing deliberately. Keep vercel.template.json as the inactive reusable template. Publish the finalized generated file together with SOURCE-MANIFEST.txt and this runbook only after review; do not deploy the placeholder template.
 
 ## 7. Import/deploy the second Vercel project
 
