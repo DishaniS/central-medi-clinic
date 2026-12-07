@@ -5,8 +5,12 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/api/:path*/",
+      "destination": "https://backend-eight-lac-nm6zfham0n.vercel.app/api/:path*/"
+    },
+    {
       "source": "/api/:path*",
-      "destination": "https://backend-eight-lac-nm6zfham0n.vercel.app/api/:path*"
+      "destination": "https://backend-eight-lac-nm6zfham0n.vercel.app/api/:path*/"
     },
     {
       "source": "/:path*",
@@ -14,6 +18,23 @@
     }
   ],
   "headers": [
+    {
+      "source": "/api/:path*/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "x-vercel-enable-rewrite-caching",
+          "value": "0"
+        }
+      ]
+    },
     {
       "source": "/api/:path*",
       "headers": [
